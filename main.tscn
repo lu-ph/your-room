@@ -1,0 +1,705 @@
+[gd_scene load_steps=54 format=3]
+
+[ext_resource type="Script" path="res://player.gd" id="1_player"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_concrete/concrete_albedo.jpg" id="2_concrete_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_concrete/concrete_roughness.jpg" id="3_concrete_roughness"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_concrete/concrete_normal.jpg" id="4_concrete_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_concrete/concrete_ao.jpg" id="5_concrete_ao"]
+[ext_resource type="Texture2D" path="res://assets/hdri/kloppenheim_06_puresky_2k.hdr" id="6_hdri"]
+[ext_resource type="PackedScene" path="res://assets/models/plants/potted_plant_01/potted_plant_01_2k.gltf" id="7_plant1"]
+[ext_resource type="PackedScene" path="res://assets/models/plants/potted_plant_02/potted_plant_02_2k.gltf" id="8_plant2"]
+[ext_resource type="PackedScene" path="res://assets/models/plants/potted_plant_04/potted_plant_04_2k.gltf" id="9_plant3"]
+[ext_resource type="Texture2D" path="res://assets/textures/wall_concrete/wall_concrete_albedo.jpg" id="10_wall_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/wall_concrete/wall_concrete_roughness.jpg" id="11_wall_roughness"]
+[ext_resource type="Texture2D" path="res://assets/textures/wall_concrete/wall_concrete_normal.jpg" id="12_wall_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/wall_concrete/wall_concrete_ao.jpg" id="13_wall_ao"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor/floor_wood_albedo.jpg" id="14_floor_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor/floor_wood_roughness.jpg" id="15_floor_roughness"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor/floor_wood_normal.jpg" id="16_floor_normal"]
+[ext_resource type="PackedScene" path="res://assets/models/near/fern_02/fern_02_1k.gltf" id="18_fern"]
+[ext_resource type="Script" path="res://city_generator.gd" id="19_city_script"]
+[ext_resource type="PackedScene" path="res://assets/models/broadgate/building.glb" id="20_tower_building"]
+[ext_resource type="PackedScene" path="res://assets/models/broadgate/glass.glb" id="21_tower_glass"]
+[ext_resource type="PackedScene" path="res://assets/models/computer/computer.glb" id="22_computer"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/curtain_2m.res" id="23_curtain_2m"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/curtain_1_6m.res" id="24_curtain_1_6m"]
+
+[sub_resource type="PanoramaSkyMaterial" id="sky_mat"]
+panorama = ExtResource("6_hdri")
+energy_multiplier = 0.8
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.55, 0.5, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.45
+reflected_light_source = 1
+tonemap_mode = 3
+tonemap_exposure = 0.9
+glow_enabled = true
+glow_intensity = 0.15
+ssao_enabled = true
+ssao_intensity = 1.5
+fog_enabled = true
+fog_light_color = Color(0.91, 0.84, 0.72, 1)
+fog_density = 0.002
+fog_aerial_perspective = 0.6
+fog_sky_affect = 0.15
+fog_sun_scatter = 0.15
+
+[sub_resource type="StandardMaterial3D" id="mat_floor"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("14_floor_albedo")
+roughness = 0.4
+roughness_texture = ExtResource("15_floor_roughness")
+normal_texture = ExtResource("16_floor_normal")
+uv1_scale = Vector3(5, 8, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat_wall"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("10_wall_albedo")
+roughness = 0.8
+roughness_texture = ExtResource("11_wall_roughness")
+normal_texture = ExtResource("12_wall_normal")
+normal_scale = 1.2
+ao_enabled = true
+ao_texture = ExtResource("13_wall_ao")
+uv1_scale = Vector3(8, 2, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat_terrace"]
+albedo_color = Color(0.32, 0.33, 0.35, 1)
+albedo_texture = ExtResource("2_concrete_albedo")
+roughness = 0.8
+roughness_texture = ExtResource("3_concrete_roughness")
+normal_texture = ExtResource("4_concrete_normal")
+normal_scale = 1.2
+ao_enabled = true
+ao_texture = ExtResource("5_concrete_ao")
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="mat_ceiling"]
+albedo_color = Color(0.93, 0.92, 0.9, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="mat_glass"]
+albedo_color = Color(0.85, 0.9, 0.95, 0.1)
+transparency = 1
+cull_mode = 2
+roughness = 0.05
+
+[sub_resource type="StandardMaterial3D" id="mat_frame"]
+albedo_color = Color(0.04, 0.04, 0.05, 1)
+metallic = 0.8
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="mat_street"]
+albedo_color = Color(0.07, 0.075, 0.085, 1)
+roughness = 0.9
+metallic_specular = 0.2
+
+[sub_resource type="StandardMaterial3D" id="mat_desk"]
+albedo_color = Color(0.55, 0.45, 0.38, 1)
+albedo_texture = ExtResource("14_floor_albedo")
+roughness = 0.55
+roughness_texture = ExtResource("15_floor_roughness")
+normal_texture = ExtResource("16_floor_normal")
+uv1_scale = Vector3(1, 2, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat_curtain"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.960784, 0.94902, 0.921569, 0.7)
+roughness = 0.65
+rim_enabled = true
+rim = 0.4
+rim_tint = 0.5
+refraction_enabled = true
+refraction_scale = 0.02
+
+[sub_resource type="BoxMesh" id="m_floor"]
+size = Vector3(9, 0.2, 14)
+
+[sub_resource type="BoxMesh" id="m_wall_side"]
+size = Vector3(0.2, 4.2, 14)
+
+[sub_resource type="BoxMesh" id="m_wall_front"]
+size = Vector3(9, 4.2, 0.2)
+
+[sub_resource type="BoxMesh" id="m_ceiling"]
+size = Vector3(9, 0.2, 14)
+
+[sub_resource type="QuadMesh" id="m_glass_left"]
+size = Vector2(14, 4.2)
+
+[sub_resource type="QuadMesh" id="m_glass_back"]
+size = Vector2(9, 4.2)
+
+[sub_resource type="BoxMesh" id="m_frame"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="m_terrace_left"]
+size = Vector3(2, 0.15, 16.6)
+
+[sub_resource type="BoxMesh" id="m_terrace_back"]
+size = Vector3(11, 0.15, 2)
+
+[sub_resource type="PlaneMesh" id="m_street"]
+size = Vector2(600, 600)
+
+[sub_resource type="BoxMesh" id="m_desk_top"]
+size = Vector3(0.78, 0.05, 1.8)
+
+[sub_resource type="BoxMesh" id="m_desk_leg"]
+size = Vector3(0.72, 0.7, 0.06)
+
+[sub_resource type="BoxShape3D" id="col_floor"]
+size = Vector3(9, 0.2, 14)
+
+[sub_resource type="BoxShape3D" id="col_wall_side"]
+size = Vector3(0.2, 4.2, 14)
+
+[sub_resource type="BoxShape3D" id="col_wall_front"]
+size = Vector3(9, 4.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="col_glass_left"]
+size = Vector3(0.2, 4.2, 14)
+
+[sub_resource type="BoxShape3D" id="col_glass_back"]
+size = Vector3(9, 4.2, 0.2)
+
+[sub_resource type="CapsuleShape3D" id="col_player"]
+radius = 0.3
+height = 1.75
+
+[node name="Room" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-15, -90, 0)
+light_color = Color(1, 0.721569, 0.423529, 1)
+light_energy = 2.0
+light_angular_distance = 0.5
+shadow_enabled = true
+
+[node name="ReflectionProbe" type="ReflectionProbe" parent="."]
+position = Vector3(0, 2.0, 0)
+size = Vector3(9, 4.2, 14)
+box_projection = true
+interior = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_floor")
+surface_material_override/0 = SubResource("mat_floor")
+position = Vector3(0, -0.1, 0)
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_ceiling")
+surface_material_override/0 = SubResource("mat_ceiling")
+position = Vector3(0, 4.3, 0)
+
+[node name="WallRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_wall_side")
+surface_material_override/0 = SubResource("mat_wall")
+position = Vector3(4.5, 2.1, 0)
+
+[node name="WallFront" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_wall_front")
+surface_material_override/0 = SubResource("mat_wall")
+position = Vector3(0, 2.1, 7)
+
+[node name="GlassWallLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_glass_left")
+surface_material_override/0 = SubResource("mat_glass")
+cast_shadow = 0
+gi_mode = 0
+position = Vector3(-4.48, 2.1, 0)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="GlassWallBack" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_glass_back")
+surface_material_override/0 = SubResource("mat_glass")
+cast_shadow = 0
+gi_mode = 0
+position = Vector3(0, 2.1, -6.98)
+
+[node name="FrameTop" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 4.2, 0)
+scale = Vector3(0.06, 0.06, 14.1)
+
+[node name="FrameBottom" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 0, 0)
+scale = Vector3(0.06, 0.06, 14.1)
+
+[node name="FrameEndA" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 2.1, -7)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="FrameEndB" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 2.1, 7)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="Mullion1" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 2.1, -5.444)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="Mullion2" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 2.1, -3.889)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="Mullion3" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 2.1, -2.333)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="Mullion4" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 2.1, -0.778)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="Mullion5" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 2.1, 0.778)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="Mullion6" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 2.1, 2.333)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="Mullion7" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 2.1, 3.889)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="Mullion8" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.48, 2.1, 5.444)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="FrameBackTop" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(0, 4.2, -6.98)
+scale = Vector3(9.1, 0.06, 0.06)
+
+[node name="FrameBackBottom" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(0, 0, -6.98)
+scale = Vector3(9.1, 0.06, 0.06)
+
+[node name="FrameBackEndRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(4.5, 2.1, -6.98)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="BackMullion1" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-3.0, 2.1, -6.98)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="BackMullion2" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-1.5, 2.1, -6.98)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="BackMullion3" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(0, 2.1, -6.98)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="BackMullion4" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(1.5, 2.1, -6.98)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="BackMullion5" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(3.0, 2.1, -6.98)
+scale = Vector3(0.06, 4.2, 0.06)
+
+[node name="Plant1" parent="." instance=ExtResource("7_plant1")]
+position = Vector3(-3.6, 0, -5.0)
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Plant2" parent="." instance=ExtResource("8_plant2")]
+position = Vector3(-3.6, 0, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="Plant3" parent="." instance=ExtResource("9_plant3")]
+position = Vector3(-3.6, 0, 5.0)
+scale = Vector3(4.8, 4.8, 4.8)
+
+[node name="TerraceLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_terrace_left")
+surface_material_override/0 = SubResource("mat_terrace")
+position = Vector3(-5.5, -0.125, -0.7)
+
+[node name="TerraceBack" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_terrace_back")
+surface_material_override/0 = SubResource("mat_terrace")
+position = Vector3(-1.0, -0.125, -8.0)
+
+[node name="RailLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-6.5, 1.025, -0.7)
+scale = Vector3(0.05, 0.05, 16.6)
+
+[node name="RailBack" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-1.0, 1.025, -9.0)
+scale = Vector3(11.0, 0.05, 0.05)
+
+[node name="RailEndFront" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-5.5, 1.025, 7.6)
+scale = Vector3(2.0, 0.05, 0.05)
+
+[node name="RailEndRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(4.5, 1.025, -8.0)
+scale = Vector3(0.05, 0.05, 2.0)
+
+[node name="RailGlassLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_glass")
+cast_shadow = 0
+gi_mode = 0
+position = Vector3(-6.49, 0.45, -0.7)
+scale = Vector3(0.02, 1.0, 16.56)
+
+[node name="RailGlassBack" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_glass")
+cast_shadow = 0
+gi_mode = 0
+position = Vector3(-1.0, 0.45, -8.99)
+scale = Vector3(10.96, 1.0, 0.02)
+
+[node name="RailGlassEndFront" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_glass")
+cast_shadow = 0
+gi_mode = 0
+position = Vector3(-5.5, 0.45, 7.59)
+scale = Vector3(1.96, 1.0, 0.02)
+
+[node name="RailGlassEndRight" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_glass")
+cast_shadow = 0
+gi_mode = 0
+position = Vector3(4.49, 0.45, -8.0)
+scale = Vector3(0.02, 1.0, 1.96)
+
+[node name="PostL1" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-6.5, 0.5, -9.0)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostL2" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-6.5, 0.5, -6.6)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostL3" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-6.5, 0.5, -4.2)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostL4" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-6.5, 0.5, -1.8)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostL5" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-6.5, 0.5, 0.6)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostL6" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-6.5, 0.5, 3.0)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostL7" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-6.5, 0.5, 5.4)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostL8" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-6.5, 0.5, 7.6)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostB1" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.5, 0.5, -9.0)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostB2" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-2.0, 0.5, -9.0)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostB3" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(0.5, 0.5, -9.0)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostB4" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(3.0, 0.5, -9.0)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostB5" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(4.5, 0.5, -9.0)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostFront1" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-5.5, 0.5, 7.6)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostFront2" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.5, 0.5, 7.6)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostRight1" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(4.5, 0.5, -7.0)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="PostRight2" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(4.5, 0.5, -8.0)
+scale = Vector3(0.04, 1.1, 0.04)
+
+[node name="Planter1" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_terrace")
+position = Vector3(-6.0, 0.225, -3.0)
+scale = Vector3(0.5, 0.55, 2.4)
+
+[node name="Planter2" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_terrace")
+position = Vector3(-6.0, 0.225, 2.2)
+scale = Vector3(0.5, 0.55, 2.4)
+
+[node name="Planter3" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_terrace")
+position = Vector3(0.2, 0.225, -8.55)
+scale = Vector3(2.4, 0.55, 0.5)
+
+[node name="Fern1" parent="." instance=ExtResource("18_fern")]
+position = Vector3(-6.3, 0.5, -3.6)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="Fern2" parent="." instance=ExtResource("18_fern")]
+position = Vector3(-6.3, 0.5, -2.4)
+rotation_degrees = Vector3(0, 140, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="Fern3" parent="." instance=ExtResource("18_fern")]
+position = Vector3(-6.3, 0.5, 1.6)
+rotation_degrees = Vector3(0, 250, 0)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="Fern4" parent="." instance=ExtResource("18_fern")]
+position = Vector3(-6.3, 0.5, 2.8)
+rotation_degrees = Vector3(0, 70, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="Fern5" parent="." instance=ExtResource("18_fern")]
+position = Vector3(-0.3, 0.5, -8.55)
+rotation_degrees = Vector3(0, 190, 0)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="Fern6" parent="." instance=ExtResource("18_fern")]
+position = Vector3(0.1, 0.5, -8.55)
+rotation_degrees = Vector3(0, 310, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="StreetGround" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_street")
+surface_material_override/0 = SubResource("mat_street")
+cast_shadow = 0
+position = Vector3(0, -60.05, 0)
+
+[node name="City" type="Node3D" parent="."]
+script = ExtResource("19_city_script")
+
+[node name="NearTower" type="Node3D" parent="."]
+position = Vector3(-58, -14.35, 4)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(55, 55, 55)
+
+[node name="Building" parent="NearTower" instance=ExtResource("20_tower_building")]
+
+[node name="Glass" parent="NearTower" instance=ExtResource("21_tower_glass")]
+
+[node name="DeskTop" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_desk_top")
+surface_material_override/0 = SubResource("mat_desk")
+position = Vector3(4.03, 0.725, 0)
+
+[node name="DeskLegA" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_desk_leg")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(4.03, 0.35, -0.83)
+
+[node name="DeskLegB" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_desk_leg")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(4.03, 0.35, 0.83)
+
+[node name="Computer" parent="." instance=ExtResource("22_computer")]
+position = Vector3(4.17, 0.75, -0.15)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(0.0012, 0.0012, 0.0012)
+
+[node name="CurtainLeftA" type="MeshInstance3D" parent="."]
+mesh = ExtResource("23_curtain_2m")
+surface_material_override/0 = SubResource("mat_curtain")
+cast_shadow = 0
+position = Vector3(-4.33, 0.05, -6.0)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="CurtainLeftB" type="MeshInstance3D" parent="."]
+mesh = ExtResource("23_curtain_2m")
+surface_material_override/0 = SubResource("mat_curtain")
+cast_shadow = 0
+position = Vector3(-4.33, 0.05, 6.0)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="CurtainBackA" type="MeshInstance3D" parent="."]
+mesh = ExtResource("24_curtain_1_6m")
+surface_material_override/0 = SubResource("mat_curtain")
+cast_shadow = 0
+position = Vector3(-3.45, 0.05, -6.83)
+
+[node name="CurtainBackB" type="MeshInstance3D" parent="."]
+mesh = ExtResource("24_curtain_1_6m")
+surface_material_override/0 = SubResource("mat_curtain")
+cast_shadow = 0
+position = Vector3(3.7, 0.05, -6.83)
+
+[node name="CurtainRailLeft" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(-4.33, 4.115, 0)
+scale = Vector3(0.04, 0.03, 14)
+
+[node name="CurtainRailBack" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_frame")
+surface_material_override/0 = SubResource("mat_frame")
+position = Vector3(0, 4.115, -6.83)
+scale = Vector3(9, 0.03, 0.04)
+
+[node name="FloorBody" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FloorBody"]
+shape = SubResource("col_floor")
+
+[node name="CeilingBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 4.3, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CeilingBody"]
+shape = SubResource("col_floor")
+
+[node name="WallRightBody" type="StaticBody3D" parent="."]
+position = Vector3(4.5, 2.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallRightBody"]
+shape = SubResource("col_wall_side")
+
+[node name="WallFrontBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 2.1, 7)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallFrontBody"]
+shape = SubResource("col_wall_front")
+
+[node name="GlassBackBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 2.1, -6.98)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GlassBackBody"]
+shape = SubResource("col_glass_back")
+
+[node name="GlassBody" type="StaticBody3D" parent="."]
+position = Vector3(-4.48, 2.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GlassBody"]
+shape = SubResource("col_glass_left")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(2.5, 0.875, 0)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("col_player")
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+position = Vector3(0, 0.725, 0)
+current = true
+fov = 55.0
